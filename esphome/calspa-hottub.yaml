@@ -1,0 +1,130 @@
+# CalSpa hot tub controller - ESPHome port of the PlatformIO firmware in ../src
+#
+#   cp secrets.yaml.example secrets.yaml   # then fill it in
+#   esphome run calspa-hottub.yaml
+#
+# Or paste this file into an ESPHome dashboard (Home Assistant add-on etc.).
+
+substitutions:
+  name: esp-hottub
+  friendly_name: Hot Tub
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  project:
+    name: techno11.calspa-mqtt
+    version: "3.0.0"
+
+esp32:
+  board: denky32
+  framework:
+    type: esp-idf
+
+external_components:
+  # Pulls the component from GitHub, so this file works on its own in an
+  # ESPHome dashboard. For local development use:
+  #   - source: { type: local, path: components }
+  - source:
+      type: git
+      url: https://github.com/Techno11/calspa-mqtt
+      ref: main
+      path: esphome/components
+    components: [calspa]
+    refresh: 0s
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  ap:
+    ssid: ${name} Fallback
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+calspa:
+  id: tub
+  # Display bus from the tub controller
+  clock_pin: GPIO15
+  data_pin: GPIO5
+  # Button outputs: HIGH shorts the tub's +5 V to the button line
+  temp_button_pin:
+    number: GPIO32
+    drive_strength: 40mA
+  jets_button_pin:
+    number: GPIO33
+    drive_strength: 40mA
+  option_button_pin:
+    number: GPIO23
+    drive_strength: 40mA
+  light_button_pin:
+    number: GPIO26
+    drive_strength: 40mA
+  min_temperature: 80
+  max_temperature: 104
+  jets_min_interval: 3s
+
+climate:
+  - platform: calspa
+    name: None
+
+sensor:
+  - platform: calspa
+    water_temperature:
+      name: Water Temperature
+    set_temperature:
+      name: Set Temperature
+    owned_set_temperature:
+      name: Owned Set Temperature
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
+
+binary_sensor:
+  - platform: calspa
+    heater:
+      name: Heater
+    ozone:
+      name: Ozone
+    display_link:
+      name: Display Link
+
+text_sensor:
+  - platform: calspa
+    display:
+      name: Display
+    last_action:
+      name: Last Action
+    owned_mode:
+      name: Owned Mode
+
+select:
+  - platform: calspa
+    mode:
+      name: Mode
+
+button:
+  - platform: calspa
+    jets:
+      name: Jets
+    light:
+      name: Light
+    temp:
+      name: Temp Button
+    option:
+      name: Option Button
+    refresh:
+      name: Refresh Set Temperature
+  - platform: restart
+    name: Restart
