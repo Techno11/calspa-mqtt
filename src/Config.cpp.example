@@ -1,0 +1,20 @@
+#include "Config.h"
+
+namespace Config {
+    // Edit these values for your network and broker
+    const char* WIFI_SSID = "your-ssid";
+    const char* WIFI_PASSWORD = "your-wifi-password";
+    const char* HOSTNAME = "esp-hottub";
+
+    const char* MQTT_HOST = "192.168.1.10";
+    const uint16_t MQTT_PORT = 1883;
+    const char* MQTT_USERNAME = "mqtt-user";
+    const char* MQTT_PASSWORD = "mqtt-password";
+    const char* MQTT_CLIENT_ID = "esp-hottub";
+
+    const char* BASE_TOPIC = "basement/hot_tub";
+    const char* DEVICE_ID = "calspa_hot_tub";
+
+    const int MIN_SET_TEMP = 80;
+    const int MAX_SET_TEMP = 104;
+}
